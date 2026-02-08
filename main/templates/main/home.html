@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My To-Do List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body { font-family: Arial, sans-serif; background:#f5f5f5; }
+        .container { max-width: 700px; margin: 40px auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { margin-top: 0; }
+        form { display:flex; gap:10px; margin-bottom: 15px; }
+        input[type="text"] { flex:1; padding:10px; border:1px solid #ccc; border-radius:8px; }
+        button { padding:10px 14px; border:0; border-radius:8px; cursor:pointer; }
+        .btn { text-decoration:none; padding:6px 10px; border-radius:8px; margin-left:6px; display:inline-block; }
+        .done { background:#d1fae5; color:#065f46; }
+        .delete { background:#fee2e2; color:#991b1b; }
+        ul { list-style:none; padding:0; }
+        li { padding:10px; border-bottom:1px solid #eee; display:flex; align-items:center; justify-content:space-between; }
+        .title { display:flex; gap:10px; align-items:center; }
+        .filters a { margin-right:10px; }
+        .muted { color:#666; font-size: 14px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>My To-Do List</h1>
+    <p class="muted">Add tasks, mark them as done, or delete them.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.title }}
+        <button type="submit">Add Task</button>
+    </form>
+
+    <div class="filters">
+        <a href="/?filter=all">All</a>
+        <a href="/?filter=active">Active</a>
+        <a href="/?filter=done">Done</a>
+    </div>
+
+    <ul>
+        {% for task in tasks %}
+            <li>
+                <div class="title">
+                    {% if task.is_done %}
+                        <span>✅</span> <s>{{ task.title }}</s>
+                    {% else %}
+                        <span>🟦</span> {{ task.title }}
+                    {% endif %}
+                </div>
+                <div>
+                    <a class="btn done" href="{% url 'toggle_task' task.id %}">Done</a>
+                    <a class="btn delete" href="{% url 'delete_task' task.id %}">Delete</a>
+                </div>
+            </li>
+        {% empty %}
+            <li>No tasks yet. Add your first task above.</li>
+        {% endfor %}
+    </ul>
+</div>
+</body>
+</html>
