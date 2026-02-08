@@ -35,4 +35,33 @@ def toggle_task(request, task_id):
     task.is_done = not task.is_done
     task.save()
     return redirect("home")
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+
+@csrf_exempt
+def tasks_api(request):
+    if request.method == "GET":
+        tasks = Task.objects.all().order_by("-created_at")
+        data = []
+        for t in tasks:
+            data.append({
+                "id": t.id,
+                "title": t.title,
+                "is_done": t.is_done,
+                "category": t.category.name if t.category else None,
+                "created_at": t.created_at.isoformat(),
+            })
+        return JsonResponse(data, safe=False)
+
+    if request.method == "POST":
+        body = json.loads(request.body.decode("utf-8"))
+        title = body.get("title", "").strip()
+        if not title:
+            return JsonResponse({"error": "title is required"}, status=400)
+
+        task = Task.objects.create(title=title)
+        return JsonResponse({"id": task.id, "title": task.title, "is_done": task.is_done}, status=201)
+
+    return JsonResponse({"error": "Method not allowed"}, status=405)
 
